@@ -132,13 +132,49 @@ a{color:inherit}
 .peek{position:absolute;left:50%;bottom:60px;width:150px;height:100px;transform:translate(-50%,0) scale(.9);z-index:2;border-radius:8px;overflow:hidden;
   background:radial-gradient(circle at 50% 45%,transparent 0 30%,rgba(0,0,0,0) 31%),var(--diamond-ivory);background-size:auto,28px 40px;border:2px solid #d9b25e;box-shadow:0 0 30px rgba(246,220,150,.8);opacity:0}
 
-.gift.open{animation:none}
-.gift.open .lid{animation:lidOff 1.1s cubic-bezier(.2,.7,.3,1) forwards}
-.gift.open .bow{animation:bowOff 1.1s cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes lidOff{0%{transform:translateX(-50%)}30%{transform:translate(-50%,-60px) rotate(-8deg)}100%{transform:translate(70%,-260px) rotate(38deg);opacity:0}}
-@keyframes bowOff{0%{transform:translateX(-50%)}30%{transform:translate(-50%,-80px) rotate(-12deg) scale(1.1)}100%{transform:translate(-160%,-300px) rotate(-60deg) scale(.6);opacity:0}}
-.gift.open .peek{animation:peek 1.6s var(--ease-spring) .45s forwards}
-@keyframes peek{0%{opacity:0;transform:translate(-50%,40px) scale(.6)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-150px) scale(1.25) rotate(-3deg)}}
+.gift{perspective:700px}
+.gift.open,.gift.charge{animation:none}
+/* 1. charge: squash + trembling + light leaking from the seam */
+.seam{position:absolute;left:50%;bottom:146px;width:178px;height:8px;transform:translateX(-50%) scaleX(.3);border-radius:50%;z-index:5;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse,#fffbe8 0%,#ffe39a 40%,rgba(246,200,100,0) 75%);filter:blur(1px);box-shadow:0 0 30px 10px rgba(255,226,150,.8)}
+.gift.charge .box,.gift.charge .lid,.gift.charge .bow{animation:tremble .09s linear infinite}
+.gift.charge{animation:squash .75s cubic-bezier(.5,0,.75,0) forwards}
+.gift.charge .seam{animation:seam .75s ease-in forwards}
+@keyframes squash{0%{transform:none}100%{transform:scale(1.08,.9) translateY(10px)}}
+@keyframes tremble{0%{margin-left:-1.5px}50%{margin-left:1.5px}100%{margin-left:-1.5px}}
+@keyframes seam{0%{opacity:0;transform:translateX(-50%) scaleX(.2)}100%{opacity:1;transform:translateX(-50%) scaleX(1.15)}}
+/* 2. burst open */
+.gift.open{animation:pop .7s var(--ease-spring) forwards}
+@keyframes pop{0%{transform:scale(1.08,.9) translateY(10px)}35%{transform:scale(.95,1.08) translateY(-8px)}100%{transform:none}}
+.gift.open .seam{opacity:1;animation:seamOut 1s ease-out forwards}
+@keyframes seamOut{0%{transform:translateX(-50%) scaleX(1.15);opacity:1}100%{transform:translateX(-50%) scaleX(2.4);opacity:0}}
+.gift.open .lid{animation:lidOff 1.4s cubic-bezier(.15,.75,.3,1) forwards}
+.gift.open .bow{animation:bowOff 1.4s cubic-bezier(.15,.75,.3,1) forwards}
+.gift.open .box::after{animation:ribbon .5s ease-in forwards}
+@keyframes lidOff{0%{transform:translateX(-50%)}25%{transform:translate(-50%,-90px) rotateX(55deg) rotateZ(-6deg)}100%{transform:translate(90%,-110vh) rotateX(200deg) rotateZ(50deg);opacity:.0}}
+@keyframes bowOff{0%{transform:translateX(-50%)}25%{transform:translate(-50%,-120px) rotate(-20deg) scale(1.15)}100%{transform:translate(-220%,-110vh) rotate(-260deg) scale(.5);opacity:0}}
+@keyframes ribbon{to{transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;opacity:.0}}
+.beam{position:absolute;left:50%;bottom:120px;width:190px;height:100vh;transform:translateX(-50%) scaleY(0);transform-origin:50% 100%;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(0deg,rgba(255,240,190,.95) 0%,rgba(255,228,160,.55) 30%,rgba(255,228,160,.15) 70%,transparent 100%);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);filter:blur(4px)}
+.gift.open .beam{animation:beam 2.4s var(--ease-out) forwards}
+@keyframes beam{0%{opacity:0;transform:translateX(-50%) scaleY(0)}15%{opacity:1}60%{opacity:1;transform:translateX(-50%) scaleY(1)}100%{opacity:.0;transform:translateX(-50%) scaleY(1) scaleX(1.6)}}
+.ring{position:absolute;left:50%;bottom:150px;width:120px;height:120px;margin:0 0 -60px -60px;border-radius:50%;border:2px solid rgba(227,181,90,.9);opacity:0;pointer-events:none;
+  box-shadow:0 0 20px rgba(246,220,150,.8),inset 0 0 20px rgba(246,220,150,.6)}
+.gift.open .ring{animation:ring 1.1s ease-out forwards}
+.gift.open .ring.r2{animation-delay:.18s}
+@keyframes ring{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(5)}}
+/* 3. the voucher rises out, spinning */
+.peek{display:grid;place-items:center}
+.peek::before{content:"";position:absolute;inset:5px;border:1px solid #d4ac58;border-radius:5px}
+.peek b{position:relative;font-family:"Great Vibes";font-weight:400;font-size:2rem;line-height:1;background:var(--gold-ink);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .15em}
+.gift.open .peek{animation:peek 1.5s cubic-bezier(.2,.9,.3,1.15) .35s forwards}
+@keyframes peek{0%{opacity:0;transform:translate(-50%,40px) scale(.5) rotateY(0)}20%{opacity:1}100%{opacity:1;transform:translate(-50%,-190px) scale(1.5) rotateY(360deg)}}
+.gift.float .peek{animation:hover 1.6s ease-in-out infinite alternate;opacity:1;transform:translate(-50%,-190px) scale(1.5)}
+@keyframes hover{to{transform:translate(-50%,-200px) scale(1.5) rotate(-2deg)}}
+.gift.open .box,.gift.open .shadow{transition:opacity .8s ease 1.2s,transform .8s ease 1.2s}
+.gift.float .box,.gift.float .shadow{opacity:.0;transform:translateX(-50%) translateY(30px) scale(.9)}
+.flyer{position:fixed;z-index:25;pointer-events:none;border-radius:18px;overflow:hidden;will-change:transform}
 
 .hint{display:flex;align-items:center;gap:10px;padding:12px 20px;min-height:44px;border-radius:999px;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--emerald-900);background:var(--gold-grad);font-weight:500;box-shadow:0 8px 24px rgba(227,181,90,.35);
@@ -153,7 +189,8 @@ a{color:inherit}
 .reveal > *{opacity:0;transform:translateY(26px)}
 .reveal.on > *{animation:rise .9s var(--ease-out) forwards}
 .reveal.on > *:nth-child(2){animation-delay:.15s}
-.reveal.on > *:nth-child(3){animation-delay:.3s}
+.reveal.on > *:nth-child(3){animation:none;opacity:1;transform:none}
+.reveal .card-scene.waiting{visibility:hidden}
 .reveal.on > *:nth-child(4){animation-delay:.45s}
 .reveal.on > *:nth-child(n+5){animation-delay:.6s}
 
@@ -195,7 +232,7 @@ a{color:inherit}
 .incl div{padding:10px 4px;border-radius:10px;background:var(--sage-200);font-size:.7rem;color:var(--sage-800);line-height:1.3}
 .incl svg{display:block;width:26px;height:26px;margin:0 auto 5px;stroke:var(--gold-deep);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bar{border-top:1px solid #d4ac58;padding-top:12px;text-align:center}
-.bar img{width:78%;max-width:280px;height:54px;display:block;margin:0 auto;object-fit:fill;image-rendering:pixelated}
+.bar .bc{fill:#1d2a23;width:78%;max-width:280px;height:54px;display:block;margin:0 auto;object-fit:fill;image-rendering:pixelated}
 .bar .num{font-size:.85rem;letter-spacing:.12em;margin-top:2px}
 .order{margin-top:12px;background:var(--sage-700);color:var(--ivory);border-radius:6px;padding:10px 14px;font-size:.78rem;line-height:1.55;display:grid;grid-template-columns:auto 1fr;column-gap:10px}
 .order dt{font-weight:500;color:#f2d58e}
@@ -290,9 +327,12 @@ a{color:inherit}
     <button class="gift" id="gift" aria-label="Apri il pacco regalo di Alfredo">
       <span class="glow" aria-hidden="true"></span>
       <span class="rays" aria-hidden="true"></span>
-      <span class="peek" aria-hidden="true"></span>
+      <span class="beam" aria-hidden="true"></span>
+      <span class="ring" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
+      <span class="peek" aria-hidden="true"><b>Ylenia</b></span>
       <span class="box" aria-hidden="true"></span>
       <span class="lid" aria-hidden="true"></span>
+      <span class="seam" aria-hidden="true"></span>
       <svg class="bow" viewBox="0 0 120 64" aria-hidden="true">
         <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#a8762a"/><stop offset=".35" stop-color="#f6dc96"/><stop offset=".6" stop-color="#d9a645"/><stop offset="1" stop-color="#b98530"/></linearGradient></defs>
         <path d="M60 50C44 20 8 6 6 30c-1 16 26 22 54 20z" fill="url(#g)" stroke="#8a5e1c" stroke-width="1.2"/>
@@ -319,7 +359,7 @@ a{color:inherit}
     <span class="small">di benessere</span>
   </h2>
 
-  <div class="card-scene">
+  <div class="card-scene" id="scene">
     <div class="card" id="card" role="button" tabindex="0" aria-label="Voucher: tocca per girarlo" aria-pressed="false">
       <div class="face front">
         <span class="shine-sweep" aria-hidden="true"></span>
@@ -348,7 +388,15 @@ a{color:inherit}
           <div><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15h16M4 18h16"/></svg>2 teli</div>
           <div><svg viewBox="0 0 24 24"><path d="M5 20c-1-6 0-12 3-14 2-1 3 1 3 3v11z"/><path d="M13 20c-1-6 0-12 3-14 2-1 3 1 3 3v11z"/><path d="M5 12h6M13 12h6"/></svg>2 paia di ciabatte</div>
         </div>
-        <p class="cardfoot">QC Spa of Wonders</p>
+        <div class="bar">
+          <svg class="bc" viewBox="0 0 301 60" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="3" height="60"/><rect x="6" width="4" height="60"/><rect x="12" width="2" height="60"/><rect x="16" width="3" height="60"/><rect x="21" width="6" height="60"/><rect x="30" width="2" height="60"/><rect x="34" width="4" height="60"/><rect x="43" width="2" height="60"/><rect x="48" width="2" height="60"/><rect x="55" width="2" height="60"/><rect x="59" width="2" height="60"/><rect x="63" width="6" height="60"/><rect x="74" width="2" height="60"/><rect x="79" width="2" height="60"/><rect x="84" width="3" height="60"/><rect x="92" width="2" height="60"/><rect x="96" width="6" height="60"/><rect x="106" width="6" height="60"/><rect x="115" width="2" height="60"/><rect x="120" width="3" height="60"/><rect x="125" width="6" height="60"/><rect x="133" width="6" height="60"/><rect x="141" width="6" height="60"/><rect x="150" width="4" height="60"/><rect x="159" width="3" height="60"/><rect x="167" width="6" height="60"/><rect x="178" width="3" height="60"/><rect x="185" width="2" height="60"/><rect x="190" width="2" height="60"/><rect x="194" width="6" height="60"/><rect x="204" width="6" height="60"/><rect x="215" width="3" height="60"/><rect x="223" width="3" height="60"/><rect x="228" width="2" height="60"/><rect x="235" width="2" height="60"/><rect x="241" width="2" height="60"/><rect x="248" width="4" height="60"/><rect x="254" width="2" height="60"/><rect x="260" width="3" height="60"/><rect x="267" width="6" height="60"/><rect x="278" width="6" height="60"/><rect x="289" width="2" height="60"/><rect x="293" width="3" height="60"/></svg>
+          <div class="num">1987 •••• •••• 0864</div>
+        </div>
+        <dl class="order">
+          <dt>Voucher</dt><dd>1987 •••• •••• 0864</dd>
+          <dt>Ordine</dt><dd>•••••84</dd>
+          <dt>Emesso il</dt><dd>21/12/2026 · valido 2 anni</dd>
+        </dl>
       </div>
     </div>
   </div>
@@ -485,22 +533,54 @@ a{color:inherit}
     gift.disabled = true;
     const r = gift.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .35;
     const D = reduce ? 0 : 1;
-    gift.classList.remove('wiggle'); gift.classList.add('shake');
+    gift.classList.remove('wiggle');
+    if (reduce) return showReveal(null);
+    gift.classList.add('charge');
+    if (navigator.vibrate) navigator.vibrate(60);
     setTimeout(() => {
-      gift.classList.remove('shake'); gift.classList.add('open');
-      chime(); explode(x, y);
-      if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
-    }, 560 * D);
-    setTimeout(() => { $('#flash').classList.add('go'); }, 1700 * D);
-    setTimeout(() => { stage.classList.add('leaving'); }, 1900 * D);
-    setTimeout(() => {
-      stage.style.display = 'none';
-      document.body.classList.remove('locked');
-      reveal.classList.add('on'); scrollTo(0, 0); reveal.focus({ preventScroll: true });
-      explode(innerWidth / 2, innerHeight * .45);
-      setTimeout(() => flip(true), reduce ? 0 : 2200);
-    }, 2500 * D);
+      gift.classList.remove('charge'); gift.classList.add('open');
+      chime(); explode(x, y + 40); spiral(x, y + 40);
+      if (navigator.vibrate) navigator.vibrate([25, 40, 35]);
+    }, 750);
+    setTimeout(() => gift.classList.add('float'), 2000);
+    setTimeout(() => { $('#flash').classList.add('go'); showReveal(gift.querySelector('.peek')); }, 2700);
   });
+
+  function showReveal(from) {
+    const fr = from && from.getBoundingClientRect();
+    stage.style.display = 'none';
+    document.body.classList.remove('locked');
+    const scene = $('#scene');
+    reveal.classList.add('on'); scrollTo(0, 0); reveal.focus({ preventScroll: true });
+    if (!fr) { setTimeout(() => flip(true), 400); return; }
+    scene.classList.add('waiting');
+    requestAnimationFrame(() => {
+      const front = card.querySelector('.front'), to = front.getBoundingClientRect();
+      const fly = front.cloneNode(true);
+      fly.classList.add('flyer'); fly.classList.remove('face');
+      Object.assign(fly.style, { position: 'fixed', margin: 0, left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px' });
+      document.body.appendChild(fly);
+      const sx = fr.width / to.width, sy = fr.height / to.height;
+      const dx = fr.left + fr.width / 2 - (to.left + to.width / 2), dy = fr.top + fr.height / 2 - (to.top + to.height / 2);
+      const a = fly.animate([
+        { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy}) rotate(-2deg)`, boxShadow: '0 0 40px rgba(246,220,150,.9)' },
+        { transform: `translate(${dx * .4}px,${dy * .4 - 40}px) scale(${(sx + 1) / 2}) rotate(3deg)`, offset: .55 },
+        { transform: 'none', boxShadow: '0 30px 60px rgba(51,73,62,.22)' }
+      ], { duration: 1150, easing: 'cubic-bezier(.3,.8,.25,1)', fill: 'forwards' });
+      a.onfinish = () => {
+        scene.classList.remove('waiting'); fly.remove();
+        explode(to.left + to.width / 2, to.top + to.height * .3);
+        setTimeout(() => flip(true), 1400);
+      };
+    });
+  }
+  function spiral(x, y) {
+    for (let i = 0; i < 60; i++) {
+      const ang = i * .5, sp = 2 + i * .08;
+      burst.push({ kind: 'star', x, y, vx: Math.cos(ang) * sp, vy: -3 - Math.random() * 4 + Math.sin(ang) * sp * .4,
+        g: -.02, life: 1, decay: .008 + Math.random() * .006, r: 1.5 + Math.random() * 2.5, rot: 0, vr: .1, c: GOLD[i % GOLD.length] });
+    }
+  }
 
   /* ---------- flip card ---------- */
   function flip(force) {
