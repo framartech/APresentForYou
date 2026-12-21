@@ -214,7 +214,13 @@ a{color:inherit}
 .front::before{content:"";position:absolute;inset:12px;border:1.5px solid #d4ac58;border-radius:12px;box-shadow:inset 0 0 0 4px var(--ivory),inset 0 0 0 5px rgba(212,172,88,.5);pointer-events:none}
 .front::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 50%,rgba(255,252,245,.95) 30%,rgba(255,252,245,.4) 75%,transparent 100%);pointer-events:none}
 .front .tag{position:relative;z-index:1}
-.front .tag img{display:block;width:160px;height:auto;margin:0 auto 14px}
+.front .tag img{display:block;width:130px;height:auto;margin:26px auto 0}
+.front .msg{font-family:"Caveat",cursive;font-weight:500;font-size:clamp(1.25rem,5.5vw,1.85rem);white-space:nowrap;line-height:1.25;color:#2a2f2c}
+.front .msg.love{margin-top:10px;font-size:clamp(1.8rem,8vw,2.3rem);color:#2a2f2c}
+.front .flip-me{animation:nudge 2.4s ease-in-out 2s infinite}
+@keyframes nudge{0%,70%,100%{transform:none}80%{transform:scale(1.08)}90%{transform:scale(.97)}}
+.tap-hint{margin-top:16px;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--sage-700);transition:opacity .4s}
+.tap-hint.gone{visibility:hidden}
 .front .tag em{display:block;font-style:normal;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--sage-700)}
 .front .tag b{display:block;font-family:"Great Vibes";font-weight:400;font-size:clamp(3.4rem,14vw,4.4rem);line-height:1.05;margin:2px 0 8px;padding:0 .15em;
   background:var(--gold-ink);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -293,6 +299,11 @@ a{color:inherit}
 @keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* script text with gold fill: room for swashes so nothing gets clipped */
+.title-script,.headline .script,.front .tag b,.peek b,.xmas{padding:.18em .6em .28em!important;margin-left:-.6em!important;margin-right:-.6em!important;overflow:visible}
+.title-script{margin-top:-.12em}
+.xmas{margin-top:36px}
+.peek{overflow:visible}
 @media (min-width:720px){
   .front{min-height:380px}
   .back{padding:30px 32px 26px}
@@ -373,12 +384,9 @@ a{color:inherit}
           Girami
         </span>
         <div class="tag">
+          <p class="msg">Thinking of you this holiday season!<br>Wishing you a peaceful, joyful<br>Christmas and a wonderful New Year</p>
+          <p class="msg love">Love u</p>
           <img src="assets/logo.png" alt="QC Spa of Wonders" width="528" height="160">
-          <em>Un regalo per</em>
-          <b>Ylenia</b>
-          <i aria-hidden="true"></i>
-          <span>Ingresso SPA di coppia</span>
-          <small>da Alfredo</small>
         </div>
       </div>
 
@@ -405,11 +413,7 @@ a{color:inherit}
       </div>
     </div>
   </div>
-
-  <figure class="note">
-    <p>Thinking of you this holiday season! Wishing you a peaceful, joyful Christmas and a wonderful New Year</p>
-    <p class="love">Love u</p>
-  </figure>
+  <p class="tap-hint" id="taphint">Tocca il biglietto per girarlo</p>
 
   <div class="xmas">Buon Natale</div>
   <p class="from-talia">dal tuo <b>TALIA</b></p>
@@ -557,7 +561,7 @@ a{color:inherit}
     document.body.classList.remove('locked');
     const scene = $('#scene');
     reveal.classList.add('on'); scrollTo(0, 0); reveal.focus({ preventScroll: true });
-    if (!fr) { setTimeout(() => flip(true), 400); return; }
+    if (!fr) return;
     scene.classList.add('waiting');
     requestAnimationFrame(() => {
       const front = card.querySelector('.front'), to = front.getBoundingClientRect();
@@ -575,7 +579,6 @@ a{color:inherit}
       a.onfinish = () => {
         scene.classList.remove('waiting'); fly.remove();
         explode(to.left + to.width / 2, to.top + to.height * .3);
-        setTimeout(() => flip(true), 1400);
       };
     });
   }
@@ -594,7 +597,7 @@ a{color:inherit}
     card.setAttribute('aria-pressed', on);
     card.setAttribute('aria-label', on ? 'Dettagli del voucher: tocca per tornare alla copertina' : 'Voucher: tocca per girarlo');
   }
-  card.addEventListener('click', () => flip());
+  card.addEventListener('click', () => { flip(); const h = $('#taphint'); if (h) h.classList.add('gone'); });
   card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
 })();
 </script>
