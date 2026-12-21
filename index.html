@@ -126,7 +126,7 @@ a{color:inherit}
 .box::before{content:"";position:absolute;left:0;right:0;top:44%;height:22px;background:var(--gold-grad);opacity:.0}
 .lid{bottom:150px;width:196px;height:44px;transform:translateX(-50%);border-radius:6px;z-index:3;transform-origin:50% 100%;
   box-shadow:inset 0 -8px 14px rgba(30,50,40,.25),0 8px 14px rgba(70,97,83,.3);filter:brightness(1.06)}
-.bow{position:absolute;left:50%;bottom:34px;width:120px;transform:translateX(-50%);z-index:4;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.bow{position:absolute;left:50%;bottom:178px;width:124px;transform:translateX(-50%);z-index:4;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .shadow{position:absolute;left:50%;bottom:4px;width:170px;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(60,40,10,.35),transparent 70%);animation:shad 3.4s ease-in-out infinite}
 @keyframes shad{50%{transform:translateX(-50%) scale(.86);opacity:.7}}
 .peek{position:absolute;left:50%;bottom:60px;width:150px;height:100px;transform:translate(-50%,0) scale(.9);z-index:2;border-radius:8px;overflow:hidden;
@@ -203,6 +203,11 @@ a{color:inherit}
 .card-scene{perspective:1600px;margin:0 auto;max-width:520px}
 .card{display:grid;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.3,.9,.25,1);cursor:pointer;position:relative}
 .card.flipped{transform:rotateY(180deg)}
+.front{transform:translateZ(1px)}
+.card .front,.card .back{transition:visibility 0s linear .2s}
+.card.flipped .front{visibility:hidden}
+.card:not(.flipped) .back{visibility:hidden}
+.card.flipped .shine-sweep{animation:none}
 .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;
   box-shadow:0 30px 60px rgba(51,73,62,.22),0 0 0 1px rgba(168,118,42,.35)}
 .front{position:relative;background:var(--diamond-ivory);background-size:28px 40px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px}
@@ -221,7 +226,7 @@ a{color:inherit}
 .shine-sweep{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,236,190,.55) 48%,transparent 62%);transform:translateX(-120%);animation:sweep 4.5s ease-in-out 1.5s infinite}
 @keyframes sweep{0%{transform:translateX(-120%)}40%,100%{transform:translateX(120%)}}
 
-.back{transform:rotateY(180deg);background:var(--ivory);color:var(--sage-800);text-align:left;padding:26px 26px 26px;position:relative}
+.back{transform:rotateY(180deg) translateZ(1px);background:var(--ivory);color:var(--sage-800);text-align:left;padding:26px 26px 26px;position:relative}
 .back::before{content:"";position:absolute;inset:12px;border:1.5px solid #d4ac58;border-radius:12px;pointer-events:none}
 .back .logo{display:block;width:170px;height:auto;margin:-6px auto 4px}
 .back .sogno{display:block;width:100%;max-width:300px;margin:0 auto 8px;border-radius:6px}
