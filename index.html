@@ -576,7 +576,6 @@ a{color:inherit}
       ], { duration: 1150, easing: 'cubic-bezier(.3,.8,.25,1)', fill: 'forwards' });
       a.onfinish = () => {
         scene.classList.remove('waiting'); fly.remove();
-        explode(to.left + to.width / 2, to.top + to.height * .3);
       };
     });
   }
